@@ -74,6 +74,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Noto Sans S
 .compose-sentence{font-size:1.1rem;line-height:1.8;color:#e2e8f0;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid #334155}
 .compose-sentence:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
 .compose-sentence .cs-word{color:#38bdf8;font-weight:600}
+.compose-result u.cs-word{text-decoration:none;border-bottom:2px dashed #38bdf8;color:#38bdf8;font-weight:600}
+.compose-result .reveal-area.hidden{display:none}
 
 /* Word list */
 .word-list{margin-top:8px}
@@ -2250,60 +2252,57 @@ function extractPOS(w) {
 // ===================================================================
 const TEMPLATES = [
   // 2-word templates
-  {slots:['adj','n'],text:"The {0} {1} left a deep impression on everyone present."},
-  {slots:['adj','n'],text:"We cannot ignore the {0} {1} that lies ahead of us."},
-  {slots:['adj','n'],text:"It was a {0} {1} that changed the course of history."},
-  {slots:['adj','n'],text:"She offered an {0} {1} that nobody had considered before."},
-  {slots:['adj','n'],text:"The report highlighted a {0} {1} in the current system."},
-  {slots:['adj','n'],text:"His {0} {1} earned him widespread respect and admiration."},
-  {slots:['v','n'],text:"We must learn to {0} the {1} rather than avoid it."},
-  {slots:['v','n'],text:"The committee decided to {0} the {1} without further delay."},
-  {slots:['v','n'],text:"It takes courage to {0} a {1} that seems overwhelming at first."},
-  {slots:['v','n'],text:"Only by understanding the problem can we {0} an effective {1}."},
-  {slots:['v','n'],text:"Governments should {0} the {1} before it spirals out of control."},
-  {slots:['v','n'],text:"Researchers worked tirelessly to {0} the {1} behind the phenomenon."},
-  {slots:['adv','adj'],text:"The results were {0} {1}, exceeding all our expectations."},
-  {slots:['adv','adj'],text:"Her argument was {0} {1} and convinced even the skeptics."},
-  {slots:['adv','adj'],text:"The situation is {0} {1} and requires our immediate attention."},
-  {slots:['v','adv'],text:"The economy has begun to {0} {1} after years of stagnation."},
-  {slots:['v','adv'],text:"He learned to {0} {1}, carefully choosing every word he spoke."},
-  {slots:['n','n'],text:"The {0} and {1} are deeply interconnected in modern society."},
-  {slots:['n','n'],text:"A lack of {0} can create a serious {1} for future generations."},
-  {slots:['n','v'],text:"The {0} must {1} if we hope to find a lasting solution."},
-  {slots:['n','v'],text:"Every {0} has the right to {1} without fear of persecution."},
+  {slots:['adj','n'],text:"The {0} {1} left a deep impression on everyone present.",cn:"这个{0}的{1}给在场的每个人留下了深刻的印象。"},
+  {slots:['adj','n'],text:"We cannot ignore the {0} {1} that lies ahead of us.",cn:"我们不能忽视摆在我们面前的{0}的{1}。"},
+  {slots:['adj','n'],text:"It was a {0} {1} that changed the course of history.",cn:"这是一个改变了历史进程的{0}的{1}。"},
+  {slots:['adj','n'],text:"She offered an {0} {1} that nobody had considered before.",cn:"她提出了一个以前没人想到过的{0}的{1}。"},
+  {slots:['adj','n'],text:"The report highlighted a {0} {1} in the current system.",cn:"这份报告强调了当前系统中一个{0}的{1}。"},
+  {slots:['adj','n'],text:"His {0} {1} earned him widespread respect and admiration.",cn:"他{0}的{1}为他赢得了广泛的尊重和钦佩。"},
+  {slots:['v','n'],text:"We must learn to {0} the {1} rather than avoid it.",cn:"我们必须学会去{0}{1}，而不是逃避它。"},
+  {slots:['v','n'],text:"The committee decided to {0} the {1} without further delay.",cn:"委员会决定不再拖延，立即{0}{1}。"},
+  {slots:['v','n'],text:"It takes courage to {0} a {1} that seems overwhelming at first.",cn:"去{0}一个起初看似不可逾越的{1}需要勇气。"},
+  {slots:['v','n'],text:"Only by understanding the problem can we {0} an effective {1}.",cn:"只有理解了问题，我们才能{0}一个有效的{1}。"},
+  {slots:['v','n'],text:"Governments should {0} the {1} before it spirals out of control.",cn:"政府应该在{1}失控之前{0}它。"},
+  {slots:['v','n'],text:"Researchers worked tirelessly to {0} the {1} behind the phenomenon.",cn:"研究人员不知疲倦地工作来{0}这一现象背后的{1}。"},
+  {slots:['adv','adj'],text:"The results were {0} {1}, exceeding all our expectations.",cn:"结果{0}{1}，超出了我们所有人的预期。"},
+  {slots:['adv','adj'],text:"Her argument was {0} {1} and convinced even the skeptics.",cn:"她的论点{0}{1}，甚至说服了怀疑者。"},
+  {slots:['adv','adj'],text:"The situation is {0} {1} and requires our immediate attention.",cn:"情况{0}{1}，需要我们立即关注。"},
+  {slots:['v','adv'],text:"The economy has begun to {0} {1} after years of stagnation.",cn:"经过多年的停滞，经济开始{1}地{0}。"},
+  {slots:['v','adv'],text:"He learned to {0} {1}, carefully choosing every word he spoke.",cn:"他学会了{1}地{0}，仔细斟酌说的每一个字。"},
+  {slots:['n','n'],text:"The {0} and {1} are deeply interconnected in modern society.",cn:"{0}和{1}在现代社会中紧密相连。"},
+  {slots:['n','n'],text:"A lack of {0} can create a serious {1} for future generations.",cn:"缺乏{0}会给后代带来严重的{1}。"},
+  {slots:['n','v'],text:"The {0} must {1} if we hope to find a lasting solution.",cn:"如果我们希望找到持久的解决方案，{0}必须{1}。"},
+  {slots:['n','v'],text:"Every {0} has the right to {1} without fear of persecution.",cn:"每个{0}都有权{1}而不必担心受到迫害。"},
   // 3-word templates
-  {slots:['adj','adj','n'],text:"It was a {0}, {1} {1} disguised as an {0} {0}, {1} {2} that defied all expectations."},
-  {slots:['adj','adj','n'],text:"The {0} and {1} {2} captivated audiences around the world."},
-  {slots:['adj','adj','n'],text:"He presented a {0} yet {1} {2} that challenged conventional wisdom."},
-  {slots:['adj','adj','n'],text:"Behind the {0} facade lay a {1} {2} waiting to be discovered."},
-  {slots:['adj','n','v'],text:"The {0} {1} helped {2} understanding of the complex subject."},
-  {slots:['adj','n','v'],text:"A {0} {1} can {2} even the most carefully laid plans."},
-  {slots:['adv','adj','n'],text:"It was a {0} {1} {2} that experts had long predicted."},
-  {slots:['adv','adj','n'],text:"The report offers a {0} {1} {2} of the current crisis."},
-  {slots:['v','adj','n'],text:"We must {0} the {1} {2} before the situation deteriorates further."},
-  {slots:['v','adj','n'],text:"The professor helped students {0} {1} {2} through vivid examples."},
-  {slots:['v','adj','n'],text:"Critics argue that the policy will {0} {1} {2} for vulnerable groups."},
-  {slots:['n','v','n'],text:"The {0} decided to {1} the {2} after months of deliberation."},
-  {slots:['n','v','n'],text:"Every {0} should {1} the {2} that defines our shared humanity."},
-  {slots:['n','v','n'],text:"Without {0}, we cannot {1} meaningful {2} in this field."},
-  {slots:['n','adj','n'],text:"The {0} revealed a {1} {2} hidden beneath the surface."},
-  {slots:['n','adj','n'],text:"A {0} without {1} {2} is like a ship without a rudder."},
-  {slots:['adj','v','n'],text:"The {0} decision to {1} the {2} sparked nationwide protests."},
-  {slots:['adj','v','n'],text:"Her {0} attempt to {1} the {2} ultimately proved successful."},
-  {slots:['adj','v','adv'],text:"The {0} proposal was {1}ed {2} by the entire committee."},
-  {slots:['v','n','adv'],text:"We need to {0} the {1} {2} to achieve our long-term goals."},
-  {slots:['v','n','adj'],text:"The government failed to {0} a {1} that was {2} enough."},
-  {slots:['n','v','adj'],text:"The {0} must {1} every {2} detail before reaching a conclusion."},
-  {slots:['n','n','v'],text:"{0} and {1} together {2} the foundation of a just society."},
-  {slots:['n','n','adj'],text:"The relationship between {0} and {1} is more {2} than it appears."},
-  {slots:['adj','n','adj'],text:"A {0} {1} requires a {2} approach, not a simplistic one."},
-  {slots:['adj','adj','v'],text:"The {0} and {1} proposal was {2}d after heated debate."},
-  {slots:['v','v','n'],text:"We must {0} to {1} the {2} that divides our community."},
-  {slots:['v','v','adv'],text:"The team learned to {0} and {1} {2} under extreme pressure."},
+  {slots:['adj','adj','n'],text:"It was a {0}, {1} {2} that defied all expectations.",cn:"这是一个挑战了所有预期的{0}而{1}的{2}。"},
+  {slots:['adj','adj','n'],text:"The {0} and {1} {2} captivated audiences around the world.",cn:"这个{0}而{1}的{2}迷住了全世界的观众。"},
+  {slots:['adj','adj','n'],text:"He presented a {0} yet {1} {2} that challenged conventional wisdom.",cn:"他提出了一个{0}但{1}的{2}，挑战了传统观念。"},
+  {slots:['adj','adj','n'],text:"Behind the {0} facade lay a {1} {2} waiting to be discovered.",cn:"在{0}的外表背后，隐藏着一个等待被发现的{1}的{2}。"},
+  {slots:['adj','n','v'],text:"The {0} {1} helped {2} understanding of the complex subject.",cn:"{0}的{1}帮助{2}了对这个复杂主题的理解。"},
+  {slots:['adj','n','v'],text:"A {0} {1} can {2} even the most carefully laid plans.",cn:"一个{0}的{1}能{2}即使是最精心制定的计划。"},
+  {slots:['adv','adj','n'],text:"It was a {0} {1} {2} that experts had long predicted.",cn:"这是一个专家们早就预测到的{0}{1}的{2}。"},
+  {slots:['adv','adj','n'],text:"The report offers a {0} {1} {2} of the current crisis.",cn:"这份报告对当前危机提供了一个{0}{1}的{2}。"},
+  {slots:['v','adj','n'],text:"We must {0} the {1} {2} before the situation deteriorates further.",cn:"我们必须在情况进一步恶化之前{0}{1}的{2}。"},
+  {slots:['v','adj','n'],text:"The professor helped students {0} {1} {2} through vivid examples.",cn:"教授通过生动的例子帮助学生{0}{1}的{2}。"},
+  {slots:['v','adj','n'],text:"Critics argue that the policy will {0} {1} {2} for vulnerable groups.",cn:"批评者认为这项政策会{0}弱势群体的{1}的{2}。"},
+  {slots:['n','v','n'],text:"The {0} decided to {1} the {2} after months of deliberation.",cn:"经过数月的审议，{0}决定{1}这个{2}。"},
+  {slots:['n','v','n'],text:"Every {0} should {1} the {2} that defines our shared humanity.",cn:"每个{0}都应该{1}那些定义我们共同人性的{2}。"},
+  {slots:['n','v','n'],text:"Without {0}, we cannot {1} meaningful {2} in this field.",cn:"没有{0}，我们就无法在这个领域{1}有意义的{2}。"},
+  {slots:['n','adj','n'],text:"The {0} revealed a {1} {2} hidden beneath the surface.",cn:"这个{0}揭示了隐藏在地表之下的{1}的{2}。"},
+  {slots:['n','adj','n'],text:"A {0} without {1} {2} is like a ship without a rudder.",cn:"一个没有{1}的{2}的{0}就像一艘没有舵的船。"},
+  {slots:['adj','v','n'],text:"The {0} decision to {1} the {2} sparked nationwide protests.",cn:"这个{0}的{1}{2}的决定引发了全国性的抗议。"},
+  {slots:['adj','v','n'],text:"Her {0} attempt to {1} the {2} ultimately proved successful.",cn:"她{0}的{1}{2}的尝试最终证明是成功的。"},
+  {slots:['adj','v','adv'],text:"The {0} proposal was {1}ed {2} by the entire committee.",cn:"这个{0}的提案被整个委员会{2}地{1}了。"},
+  {slots:['v','n','adv'],text:"We need to {0} the {1} {2} to achieve our long-term goals.",cn:"我们需要{2}地{0}{1}来实现我们的长期目标。"},
+  {slots:['v','n','adj'],text:"The government failed to {0} a {1} that was {2} enough.",cn:"政府未能{0}一个足够{2}的{1}。"},
+  {slots:['n','v','adj'],text:"The {0} must {1} every {2} detail before reaching a conclusion.",cn:"{0}在得出结论之前必须{1}每一个{2}的细节。"},
+  {slots:['n','n','v'],text:"{0} and {1} together {2} the foundation of a just society.",cn:"{0}和{1}共同{2}了一个公正社会的基础。"},
+  {slots:['n','n','adj'],text:"The relationship between {0} and {1} is more {2} than it appears.",cn:"{0}和{1}之间的关系比表面看起来更{2}。"},
+  {slots:['adj','n','adj'],text:"A {0} {1} requires a {2} approach, not a simplistic one.",cn:"一个{0}的{1}需要一种{2}的方法，而不是简单化的。"},
+  {slots:['adj','adj','v'],text:"The {0} and {1} proposal was {2}d after heated debate.",cn:"这个{0}而{1}的提案经过激烈辩论后被{2}了。"},
+  {slots:['v','v','n'],text:"We must {0} to {1} the {2} that divides our community.",cn:"我们必须{0}去{1}那个分裂我们社区的{2}。"},
+  {slots:['v','v','adv'],text:"The team learned to {0} and {1} {2} under extreme pressure.",cn:"团队学会了在极端压力下{2}地{0}和{1}。"},
 ];
-
-// Fix the broken template
-TEMPLATES[20] = {slots:['adj','adj','n'],text:"It was a {0}, {1} {2} that defied all expectations."};
 
 // ===================================================================
 // STATE MANAGEMENT
@@ -3151,30 +3150,57 @@ function nbCompose() {
   const selectedWords = [...nb.selected].map(w => getWord(w));
   const result = composeFromWords(selectedWords);
 
+  const sentences = result.sentences.map((s, i) => {
+    return `
+      <div class="sentence-card" style="padding:20px;cursor:pointer;margin-bottom:12px" onclick="toggleCN(this)" data-cn="${escHtml(result.cn[i] || '')}">
+        <div class="sentence-text" style="font-size:1.05rem;line-height:2">${s}</div>
+        <div class="reveal-area hidden" style="font-size:.95rem;line-height:2;color:#94a3b8;margin-top:12px;padding-top:12px;border-top:1px solid #334155"></div>
+        <div class="flip-hint" style="position:static;margin-top:8px;text-align:center">👆 点击卡片查看中文翻译</div>
+      </div>`;
+  }).join('');
+
   resultDiv.innerHTML = `
     <div class="compose-result">
       <div style="font-weight:600;margin-bottom:12px;color:#38bdf8">✨ 生成的句子</div>
-      ${result.sentences.map(s => `<div class="compose-sentence">${s}</div>`).join('')}
-      <div style="margin-top:12px;font-size:.8rem;color:#64748b">
-        ${result.note || ''}
-      </div>
+      ${sentences}
+      <div style="margin-top:8px;font-size:.8rem;color:#64748b">${result.note || ''}</div>
     </div>`;
 }
+
+function toggleCN(card) {
+  const reveal = card.querySelector('.reveal-area');
+  const hint = card.querySelector('.flip-hint');
+  if (reveal.classList.contains('hidden')) {
+    reveal.innerHTML = '<div style="font-size:.8rem;color:#64748b;margin-bottom:4px">中文释义：</div>' + card.dataset.cn;
+    reveal.classList.remove('hidden');
+    if (hint) hint.style.display = 'none';
+  } else {
+    reveal.classList.add('hidden');
+    if (hint) hint.style.display = '';
+  }
+}
+
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 
 function composeFromWords(words) {
   const posList = words.map(w => extractPOS(w));
 
+  // Helper: get short Chinese meaning from def (strip POS prefix)
+  function shortCN(w) {
+    const d = w.def;
+    const m = d.match(/^[a-z]+\.\s*(.+)/);
+    return m ? m[1].split('；')[0] : d;
+  }
+
   // Try to match templates
   if (words.length >= 2) {
-    const targetSlots = posList.map(p => p[0]); // primary POS
-    // Find templates matching the pattern exactly or flexibly
+    const targetSlots = posList.map(p => p[0]);
     const matches = TEMPLATES.filter(t => t.slots.length === words.length);
     const exact = matches.filter(t => t.slots.every((s, i) => s === targetSlots[i]));
     const flexible = matches.filter(t => {
       if (exact.includes(t)) return false;
       return t.slots.every((s, i) => {
         if (s === targetSlots[i]) return true;
-        // flexible: adj~adv, n~adj in some contexts
         if ((s === 'adj' && targetSlots[i] === 'adv') || (s === 'adv' && targetSlots[i] === 'adj')) return true;
         if ((s === 'n' && targetSlots[i] === 'adj') || (s === 'adj' && targetSlots[i] === 'n')) return true;
         if ((s === 'v' && (targetSlots[i] === 'n' && words[i].def.includes('v.')))) return true;
@@ -3187,28 +3213,35 @@ function composeFromWords(words) {
 
     if (candidate) {
       let sentence = candidate.text;
+      let cnSentence = candidate.cn || '';
       words.forEach((w, i) => {
-        sentence = sentence.replace(`{${i}}`, `<span class="cs-word">${w.word}</span>`);
+        sentence = sentence.replace(`{${i}}`, `<u class="cs-word">${w.word}</u>`);
+        cnSentence = cnSentence.replace(`{${i}}`, `<u class="cs-word">${shortCN(w)}</u>`);
       });
-      return { sentences: [sentence], note: '✓ 使用模板生成' };
+      return { sentences: [sentence], cn: [cnSentence], note: '✓ 使用模板生成' };
     }
   }
 
-  // For 1 word or no template match: use the example sentences, combined for multiple words
+  // For 1 word or no template match: use example sentences
   if (words.length === 1) {
     const w = words[0];
     return {
-      sentences: [`<span class="cs-word">${w.word}</span> — ${w.example}`],
+      sentences: [`<u class="cs-word">${w.word}</u> — ${w.example}`],
+      cn: [`<u class="cs-word">${shortCN(w)}</u> — ${w.def.replace(/^[a-z]+\.\s*/, '')}`],
       note: '💡 这是该单词的例句，结合语境记忆效果更好'
     };
   }
 
-  // Multi-word fallback: combine individual examples into a mini passage
+  // Multi-word fallback
   const sentences = words.map(w =>
-    `<span class="cs-word">${w.word}</span>（${w.def.split('；')[0]}）— ${w.example}`
+    `<u class="cs-word">${w.word}</u>（${w.def.split('；')[0]}）— ${w.example}`
+  );
+  const cnSentences = words.map(w =>
+    `<u class="cs-word">${shortCN(w)}</u>（${w.def.replace(/^[a-z]+\.\s*/, '')}）`
   );
   return {
     sentences,
+    cn: cnSentences,
     note: '💡 没有完全匹配的模板，以下是每个词的例句，尝试在脑中把它们串联成一个故事吧'
   };
 }
